@@ -88,7 +88,7 @@ func notify(resp Response) {
 }
 
 func main() {
-	fmt.Println("Iniciando execução...")
+	fmt.Println("Starting execution...")
 
 	interval := executionInterval * time.Minute
 	done := make(chan bool)
@@ -104,7 +104,7 @@ func main() {
 			case <-ticker.C:
 				executeTask()
 			case <-done:
-				fmt.Println("Parando execução...")
+				fmt.Println("Stopping execution...")
 				return
 			}
 		}
@@ -115,12 +115,12 @@ func main() {
 	<-sig
 
 	done <- true
-	fmt.Println("Programa finalizado.")
+	fmt.Println("Program finished.")
 
 }
 
 func executeTask() {
-	fmt.Println("Executando tarefa em:", time.Now().Format(time.RFC3339))
+	fmt.Println("Executing task at:", time.Now().Format(time.RFC3339))
 
 	var wg sync.WaitGroup
 	mu.Lock()
@@ -151,7 +151,7 @@ func executeTask() {
 					newResp.NextExecution = time.Now().Add(5 * time.Minute)
 					newResp.HasError = true
 					notify(newResp)
-					fmt.Printf("|- Page.Name: %s Erro notificado!\n", newResp.Page.Name)
+					fmt.Printf("|- Page.Name: %s Error notified!\n", newResp.Page.Name)
 				} else {
 					// Situação voltou ao normal ou continua sem erro
 					if respCopy.HasError {
@@ -169,4 +169,5 @@ func executeTask() {
 	}
 
 	wg.Wait()
+	fmt.Println("Status checked successfully.")
 }
