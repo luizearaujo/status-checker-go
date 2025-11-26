@@ -83,8 +83,8 @@ func init() {
 
 }
 
-func notificar(resp Response) {
-	fmt.Printf("Notificação - Page: %s, Status: %s, Description: %s\n", resp.Page.Name, resp.Status.Indicator, resp.Status.Description)
+func notify(resp Response) {
+	fmt.Printf("Notification - Page: %s, Status: %s, Description: %s\n", resp.Page.Name, resp.Status.Indicator, resp.Status.Description)
 }
 
 func main() {
@@ -150,14 +150,14 @@ func executeTask() {
 					// Novo erro detectado
 					newResp.NextExecution = time.Now().Add(5 * time.Minute)
 					newResp.HasError = true
-					notificar(newResp)
+					notify(newResp)
 					fmt.Printf("|- Page.Name: %s Erro notificado!\n", newResp.Page.Name)
 				} else {
 					// Situação voltou ao normal ou continua sem erro
 					if respCopy.HasError {
 						newResp.HasError = false
 						newResp.Status.Indicator = "healthy"
-						notificar(newResp)
+						notify(newResp)
 					}
 					newResp.NextExecution = time.Now().Add(30 * time.Minute)
 					fmt.Printf("|- Page.Name: %s Ok!\n", newResp.Page.Name)
