@@ -1,11 +1,11 @@
-# Status Sentinel (ou o nome que você escolher)
+# Status Sentinel (or the name you choose)
 
-Ferramenta em **Go** para monitorar e avaliar páginas de status de diferentes serviços.  
-O programa consome JSONs de status pages (como Cloudflare) e identifica automaticamente indicadores de saúde, falhas e atualizações em tempo real.
+Tool in **Go** to monitor and evaluate status pages of different services.  
+The program consumes JSONs from status pages (like Cloudflare) and automatically identifies health indicators, failures, and real-time updates.
 
+## 🛠️ JSON Structure
 
-## 🛠️ Estrutura do JSON
-Exemplo de resposta consumida:
+Example of consumed response:
 
 ```json
 {
@@ -22,3 +22,27 @@ Exemplo de resposta consumida:
   }
 }
 ```
+
+## 🚀 Installation
+
+To install the tool, you need to have Go installed on your machine. Then, run:
+
+```bash
+go get github.com/luizearaujo/status-checker-go
+```
+
+## 📦 Usage
+
+To run the tool, use the following command:
+
+```bash
+go run main.go
+```
+
+## 📬 Notifications
+
+The tool sends notifications to Microsoft Teams via a configured webhook. Make sure to replace `MS_TEAMS_WEBHOOK_URL_HERE` with your webhook URL.
+
+## 📅 Execution Interval
+
+The tool checks the status every 5 seconds.
