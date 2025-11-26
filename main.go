@@ -20,6 +20,7 @@ const (
 var (
 	address = []string{
 		"https://www.cloudflarestatus.com/api/v2/status.json",
+		"https://www.githubstatus.com/api/v2/status.json",
 	}
 	responses []Response
 	mu        sync.Mutex
