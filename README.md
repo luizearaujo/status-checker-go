@@ -1,48 +1,67 @@
-# Status Sentinel (or the name you choose)
+# Status Checker Go
 
-Tool in **Go** to monitor and evaluate status pages of different services.  
-The program consumes JSONs from status pages (like Cloudflare) and automatically identifies health indicators, failures, and real-time updates.
+## Overview
 
-## 🛠️ JSON Structure
+This application is a status checker tool written in **Go**. It monitors the status of various services by consuming JSON data from their status pages. The tool is designed to automatically identify health indicators, failures, and real-time updates.
 
-Example of consumed response:
+## Features
 
-```json
-{
-  "page": {
-    "id": "yh6f0r4529hb",
-    "name": "Cloudflare",
-    "url": "https://www.cloudflarestatus.com",
-    "time_zone": "Etc/UTC",
-    "updated_at": "2025-11-18T14:55:40.662Z"
-  },
-  "status": {
-    "indicator": "major",
-    "description": "Partial System Outage"
-  }
-}
-```
+- Monitors status pages of different services.
+- Sends notifications to Microsoft Teams.
+- Configurable execution interval.
 
-## 🚀 Installation
+## Installation
 
-To install the tool, you need to have Go installed on your machine. Then, run:
+To install the application, ensure you have Go installed on your machine. Then, run:
 
 ```bash
 go get github.com/luizearaujo/status-checker-go
 ```
 
-## 📦 Usage
+## Configuration
 
-To run the tool, use the following command:
+Before running the application, you need to set the `webhookURL` constant in `main.go` to your Microsoft Teams webhook URL:
+
+```go
+const webhookURL = "YOUR_WEBHOOK_URL_HERE"
+```
+
+## Usage
+
+To run the application, use the following command:
 
 ```bash
 go run main.go
 ```
 
-## 📬 Notifications
+## Execution Interval
 
-The tool sends notifications to Microsoft Teams via a configured webhook. Make sure to replace `MS_TEAMS_WEBHOOK_URL_HERE` with your webhook URL.
+The application checks the status every 5 seconds. You can modify the `executionInterval` constant in `main.go` to change this interval.
 
-## 📅 Execution Interval
+## JSON Structure
 
-The tool checks the status every 5 seconds.
+The application consumes JSON responses from status pages. Here is an example of the expected JSON structure:
+
+```json
+{
+  "page": {
+    "id": "example_id",
+    "name": "Example Service",
+    "url": "https://example.com/status",
+    "time_zone": "Etc/UTC",
+    "updated_at": "2025-11-18T14:55:40.662Z"
+  },
+  "status": {
+    "indicator": "minor",
+    "description": "All systems operational"
+  }
+}
+```
+
+## Contributing
+
+Contributions are welcome! Please submit a pull request or open an issue for any suggestions or improvements.
+
+## License
+
+This project is licensed under the MIT License.
