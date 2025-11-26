@@ -32,9 +32,10 @@ type Response struct {
 }
 
 func main() {
-	interval := executionInterval * time.Minute
-
 	fmt.Println("Iniciando execução...")
+
+	interval := executionInterval * time.Minute
+	done := make(chan bool)
 
 	go func() {
 		ticker := time.NewTicker(interval)
