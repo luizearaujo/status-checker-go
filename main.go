@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -11,7 +12,10 @@ import (
 	"time"
 )
 
-const executionInterval = 5
+const (
+	executionInterval = 5
+	webhookURL        = "MS_TEAMS_WEBHOOK_URL_HERE"
+)
 
 var (
 	address = []string{
@@ -58,6 +62,7 @@ func download(url string) (Response, error) {
 	}
 
 	r.Address = url
+
 	return r, nil
 }
 
@@ -84,7 +89,113 @@ func init() {
 }
 
 func notify(resp Response) {
-	fmt.Printf("Notification - Page: %s, Status: %s, Description: %s\n", resp.Page.Name, resp.Status.Indicator, resp.Status.Description)
+	notifyMicrosoftTeams(resp)
+}
+
+func getMicrosoftTeamsCard(resp Response) map[string]interface{} {
+	// Mapping indicators to badge styles
+	badgeStyles := map[string]string{
+		"none":              "Good", // All operational
+		"healthy":           "Good",
+		"minor":             "Warning",           // Minor issue
+		"major":             "Major",             // Significant issue
+		"critical":          "Critical",          // Severe issue
+		"under_maintenance": "Under Maintenance", // Scheduled maintenance
+	}
+
+	// Get badge style with fallback to Default
+	style, ok := badgeStyles[resp.Status.Indicator]
+	if !ok {
+		style = "Default"
+	}
+
+	// Build the Adaptive Card
+	card := map[string]interface{}{
+		"type":    "AdaptiveCard",
+		"version": "1.5",
+		"$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+		"body": []map[string]interface{}{
+			{
+				"type": "Container",
+				"items": []map[string]interface{}{
+					{
+						"type": "RichTextBlock",
+						"inlines": []map[string]interface{}{
+							{
+								"type":   "TextRun",
+								"text":   fmt.Sprintf("Page Status: %s", resp.Page.Name),
+								"size":   "Large",
+								"weight": "Bolder",
+							},
+						},
+					},
+					{
+						"type": "TextBlock",
+						"text": fmt.Sprintf("Indicator: %s", resp.Status.Indicator),
+						"wrap": true,
+					},
+					{
+						"type": "TextBlock",
+						"text": fmt.Sprintf("Description: %s", resp.Status.Description),
+						"wrap": true,
+					},
+					{
+						"type": "TextBlock",
+						"text": fmt.Sprintf("Last Update: %s", resp.Page.UpdatedAt),
+						"wrap": true,
+					},
+				},
+			},
+			{
+				"type":  "Badge",
+				"text":  resp.Status.Indicator,
+				"size":  "Large",
+				"style": style,
+			},
+		},
+		"actions": []map[string]interface{}{
+			{
+				"type":  "Action.OpenUrl",
+				"title": "View Page",
+				"url":   resp.Page.URL,
+			},
+		},
+	}
+
+	return card
+}
+
+func notifyMicrosoftTeams(resp Response) {
+
+	card := getMicrosoftTeamsCard(resp)
+
+	payload := map[string]interface{}{
+		"type": "message",
+		"attachments": []map[string]interface{}{
+			{
+				"contentType": "application/vnd.microsoft.card.adaptive",
+				"content":     card,
+			},
+		},
+	}
+
+	jsonData, err := json.Marshal(payload)
+	if err != nil {
+		fmt.Println("Error converting payload to JSON:", err)
+		return
+	}
+
+	respHTTP, err := http.Post(webhookURL, "application/json", bytes.NewBuffer(jsonData))
+	if err != nil {
+		fmt.Println("Error sending request:", err)
+		return
+	}
+	defer respHTTP.Body.Close()
+
+	if respHTTP.StatusCode != http.StatusOK {
+		fmt.Printf("Failed to publish to Teams. Status code: %d\n", respHTTP.StatusCode)
+	}
+
 }
 
 func main() {
