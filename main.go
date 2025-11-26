@@ -37,6 +37,8 @@ func main() {
 	interval := executionInterval * time.Minute
 	done := make(chan bool)
 
+	executeTask()
+
 	go func() {
 		ticker := time.NewTicker(interval)
 		defer ticker.Stop()
@@ -44,6 +46,7 @@ func main() {
 		for {
 			select {
 			case <-ticker.C:
+				executeTask()
 			case <-done:
 				fmt.Println("Parando execução...")
 				return
@@ -58,4 +61,9 @@ func main() {
 	done <- true
 	fmt.Println("Programa finalizado.")
 
+}
+
+func executeTask() {
+	fmt.Println("Executando tarefa...")
+	// Lógica da tarefa aqui
 }
