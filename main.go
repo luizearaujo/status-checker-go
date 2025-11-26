@@ -1,6 +1,14 @@
 package main
 
-import "time"
+import (
+	"fmt"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+)
+
+const executionInterval = 5
 
 type Page struct {
 	ID        string    `json:"id"`
@@ -24,5 +32,29 @@ type Response struct {
 }
 
 func main() {
-	// Core logic would go here
+	interval := executionInterval * time.Minute
+
+	fmt.Println("Iniciando execução...")
+
+	go func() {
+		ticker := time.NewTicker(interval)
+		defer ticker.Stop()
+
+		for {
+			select {
+			case <-ticker.C:
+			case <-done:
+				fmt.Println("Parando execução...")
+				return
+			}
+		}
+	}()
+
+	sig := make(chan os.Signal, 1)
+	signal.Notify(sig, syscall.SIGINT, syscall.SIGTERM)
+	<-sig
+
+	done <- true
+	fmt.Println("Programa finalizado.")
+
 }
